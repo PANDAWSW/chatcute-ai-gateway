@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>ChatCute AI 聊天窗口</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --main-pink: #ff92c2;
+      --light-pink: #ffe9f3;
+      --deep-pink: #ff4f96;
+      --white: #fff;
+      --bubble-radius: 18px;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Poppins', 'HarmonyOS Sans', '微软雅黑', 'sans-serif';
+      background: linear-gradient(135deg, #ffe9f3 0%, #ffdef5 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .chat-container {
+      background: var(--white);
+      border-radius: 24px;
+      box-shadow: 0 4px 32px 0 rgba(255,146,194,.10);
+      width: 100%;
+      max-width: 420px;
+      margin: 48px auto 0;
+      display: flex;
+      flex-direction: column;
+      height: 75vh;
+      min-height: 480px;
+      position: relative;
+      border: 2.5px solid var(--main-pink);
+      overflow: hidden;
+    }
+    .chat-header {
+      text-align: center;
+      padding: 18px 0 8px;
+      background: linear-gradient(90deg, #ffdef8 0%, #ffe9f3 100%);
+      font-size: 1.35em;
+      color: var(--deep-pink);
+      font-weight: 700;
+      letter-spacing: 2px;
+      position: relative;
+      border-bottom: 1.5px solid #ff92c25b;
+    }
+    .chat-header .emoji {
+      font-size: 1.6em;
+      transform: rotate(-10deg);
+      position: absolute;
+      left: 15px;
+      top: 10px;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(255,146,194,.1));
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      background: transparent;
+      padding: 20px 12px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      scroll-behavior: smooth;
+    }
+    .chat-bubble {
+      max-width: 85%;
+      padding: 13px 17px 13px 17px;
+      font-size: 1em;
+      border-radius: var(--bubble-radius) var(--bubble-radius) var(--bubble-radius) 6px;
+      position: relative;
+      line-height: 1.7;
+      word-break: break-word;
+      box-shadow: 0 2px 8px 0 rgba(255,146,194,.07);
+      transition: background 0.3s;
+      margin-bottom: 1px;
+    }
+    .chat-bubble.user {
+      background: linear-gradient(90deg, #ffdef8 50%, #ffe9f3 100%);
+      color: #d72660;
+      align-self: flex-end;
+      border-bottom-right-radius: 3px;
+      border-bottom-left-radius: var(--bubble-radius);
+      margin-left: 35px;
+      margin-right: 0;
+      position: relative;
+    }
+    .chat-bubble.ai {
+      background: linear-gradient(90deg, #fff 50%, #ffe3f9 100%);
+      color: #8b2260;
+      align-self: flex-start;
+      border-bottom-left-radius: 3px;
+      border-bottom-right-radius: var(--bubble-radius);
+      margin-left: 0;
+      margin-right: 35px;
+      position: relative;
+    }
+    .chat-bubble.ai:before {
+      content: "";
+      background: url('https://emoji.discadia.com/emojis/3b5b8b08-9bc1-4a1c-8998-61e7754eaddf.gif');
+      background-size: contain;
+      width: 22px; height: 22px;
+      position: absolute;
+      left: -28px; top: 8px;
+      border-radius: 50%;
+      box-shadow: 0 1px 6px #efd1f4aa;
+      display: inline-block;
+    }
+    .chat-bubble.user:after {
+      content: "🌸";
+      position: absolute;
+      right: -28px;
+      top: 6px;
+      font-size: 21px;
+      filter: drop-shadow(0 1px 3px #f8b4d8cc);
+    }
+    .input-area {
+      display: flex;
+      border-top: 1.5px solid #ffd6e6;
+      background: var(--light-pink);
+      padding: 12px;
+      gap: 9px;
+      align-items: center;
+    }
+    .input-box {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1.4px solid #ffbee9;
+      font-size: 1em;
+      outline: none;
+      background: #fffaff;
+      transition: border .2s;
+    }
+    .input-box:focus {
+      border: 1.5px solid var(--deep-pink);
+    }
+    .send-btn {
+      background: linear-gradient(90deg, #ffb3e6 0%, #ff63b2 100%);
+      color: #fff;
+      border: none;
+      border-radius: 17px;
+      padding: 10px 18px;
+      font-size: 1.07em;
+      font-weight: 600;
+      box-shadow: 0 2px 8px 0 #ffdff3bb;
+      cursor: pointer;
+      transition: background .22s;
+      outline: none;
+      margin-left: 2px;
+      position: relative;
+    }
+    .send-btn:active {
+      background: linear-gradient(90deg, #ff63b2 0%, #ffb3e6 100%);
+      box-shadow: 0 1px 2px #fdb6dc77;
+    }
+    /* 可爱装饰角标 */
+    .corner-deco {
+      position: absolute; 
+      top: -13px; 
+      right: -14px; 
+      width: 56px; 
+      height: 56px; 
+      pointer-events: none;
+      z-index: 9;
+      opacity: 0.8;
+    }
+    @media (max-width: 500px) {
+      .chat-container {
+        max-width: 100vw;
+        margin: 0;
+        min-height: 100dvh;
+        border-radius: 0;
+        box-shadow: none;
+        border-width: 1.5px;
+      }
+      .corner-deco { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <span class="emoji">ฅʕ•̀ω•́ʔฅ</span>
+      ChatCute <span style="font-size:0.6em;font-style:italic;vertical-align:super;">AI</span>
+    </div>
+    <img class="corner-deco" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f496.png" alt="粉色可爱"/>
+    <div class="chat-messages" id="chat-messages"></div>
+    <form class="input-area" id="chat-form" autocomplete="off">
+      <input type="text" class="input-box" id="chat-input" placeholder="和AI说点什么吧～(´,,•ω•,,)♡" required autocomplete="off" />
+      <button type="submit" class="send-btn">发送</button>
+    </form>
+  </div>
+  <script>
+    const chatForm = document.getElementById('chat-form');
+    const chatInput = document.getElementById('chat-input');
+    const chatMessages = document.getElementById('chat-messages');
+    let isStreaming = false;
+
+    // 辅助：自动滚到底部
+    function scrollToBottom() {
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    // 渲染消息气泡
+    function appendMessage(content, sender, streamingId=null) {
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble ${sender}`;
+      if (streamingId) {
+        bubble.id = streamingId;
+      }
+      bubble.innerHTML = content;
+      chatMessages.appendChild(bubble);
+      scrollToBottom();
+      return bubble;
+    }
+
+    // 渲染 streaming 消息（输入一个空的气泡即可，内容后续以流写入）
+    function appendStreamingBubble() {
+      const streamingId = 'ai-streaming';
+      // 防止有残留
+      const old = document.getElementById(streamingId);
+      if (old) old.parentNode.removeChild(old);
+      return appendMessage("", "ai", streamingId);
+    }
+
+    // 处理流式输出
+    async function fetchStreamingReply(prompt) {
+      const aiBubble = appendStreamingBubble();
+      aiBubble.innerHTML = "";
+      let abort = false;
+      isStreaming = true;
+      try {
+        const response = await fetch('/chat/stream', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({prompt})
+        });
+        if (!response.ok) {
+          aiBubble.innerHTML = `<span style="color:#bf234d">[错误] ${response.statusText}</span>`;
+          isStreaming = false;
+          return;
+        }
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let fullText = "";
+        // 打字机动画节奏配置
+        const TYPE_INTERVAL = 10; // ms，每字符间隔
+        let buffer = "";
+        async function typeItOut(t) {
+          for (const ch of t) {
+            aiBubble.innerHTML += ch === "\n" ? "<br/>" : ch;
+            scrollToBottom();
+            await new Promise(res => setTimeout(res, TYPE_INTERVAL));
+          }
+        }
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, {stream:true});
+          // 利用 \n 或每一小段触发一下动画
+          if (buffer.length) {
+            // 打字/追加
+            await typeItOut(buffer);
+            fullText += buffer;
+            buffer = "";
+          }
+        }
+        isStreaming = false;
+      } catch (err) {
+        aiBubble.innerHTML += `<br/><span style="color:#bf234d">[出错] ${err.message}</span>`;
+        isStreaming = false;
+      }
+    }
+
+    chatForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      if (isStreaming) return; // 阻止多次并发
+      const userText = chatInput.value.trim();
+      if (!userText) return;
+      appendMessage(userText, 'user');
+      chatInput.value = "";
+      scrollToBottom();
+      await fetchStreamingReply(userText);
+    });
+
+    // 回车快捷（防止在打流时回车多发）
+    chatInput.addEventListener('keydown', function(ev) {
+      if (ev.key === "Enter" && !ev.shiftKey) {
+        if (!isStreaming) chatForm.dispatchEvent(new Event('submit', {cancelable:true, bubbles:true}));
+        ev.preventDefault();
+      }
+    });
+
+    // 欢迎提示
+    window.addEventListener('DOMContentLoaded', () => {
+      appendMessage('欢迎来到 ChatCute AI！和我聊聊你的心事吧 (｡･ω･｡)ﾉ♡', 'ai');
+      scrollToBottom();
+    });
+  </script>
+</body>
+</html>
